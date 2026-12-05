@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام ذكاء العمليات وتكاليف مصانع الأعلاف</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<script src="https://jsdelivr.net"></script>
+<style>
+:root{--bg:#070b14;--card:#111827;--gold:#f59e0b;--emerald:#10b981;--cyan:#06b6d4;--purple:#a855f7;--danger:#ef4444;--text:#f8fafc;--muted:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+body{background:var(--bg);color:var(--text);line-height:1.6}
+header{background:#090d16;border-bottom:1px solid rgba(245,158,11,.35);padding:.9rem 4%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;position:sticky;top:0;z-index:100}
+.brand-name{font-size:1.2rem;font-weight:900;color:var(--gold);display:block}
+.sync-status{font-size:.78rem;color:var(--emerald);font-weight:700}
+.top-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.btn-sm{padding:.45rem .8rem;border-radius:7px;border:none;font-weight:800;font-size:.78rem;cursor:pointer}
+.btn-export{background:var(--cyan);color:#000}
+.btn-backup{background:var(--purple);color:#fff}
+.btn-reset{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid var(--danger)}
+.nav{background:#0d1322;padding:.7rem 3%;border-bottom:1px solid rgba(255,255,255,.08);display:flex;gap:.5rem;overflow-x:auto}
+.nav-btn{background:var(--card);color:var(--muted);border:1px solid rgba(255,255,255,.1);padding:.55rem 1rem;border-radius:8px;font-weight:800;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.nav-btn.active{background:var(--gold);color:#000;border-color:var(--gold)}
+.container{max-width:1250px;margin:0 auto;padding:1.5rem 4%}
+.page{display:none}
+.page.active{display:block}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
+.kpi{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:1.1rem;border-right:4px solid var(--gold)}
+.kpi span{font-size:.8rem;color:var(--muted);display:block}
+.kpi strong{font-size:1.4rem;font-weight:900}
+.panel{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:1.4rem;margin-bottom:1.4rem}
+.panel h3{color:var(--gold);margin-bottom:1rem;font-size:1.1rem}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.85rem;margin-bottom:1rem}
+label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:.25rem}
+input,select{width:100%;background:#070b14;border:1px solid rgba(255,255,255,.18);color:#fff;padding:.6rem;border-radius:8px;font-weight:700;font-size:.9rem}
+.btn-main{background:var(--emerald);color:#000;border:none;padding:.7rem 1.4rem;border-radius:8px;font-weight:900;font-size:.9rem;cursor:pointer}
+.btn-purple{background:var(--purple);color:#fff;border:none;padding:.7rem 1.4rem;border-radius:8px;font-weight:900;font-size:.9rem;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.86rem}
+th,td{padding:.7rem;border-bottom:1px solid rgba(255,255,255,.08);text-align:right}
+th{background:rgba(245,158,11,.12);color:#fbbf24}
+.badge-ok{background:rgba(16,185,129,.2);color:#6ee7b7;padding:.2rem .5rem;border-radius:5px;font-size:.75rem;font-weight:800}
+.badge-warn{background:rgba(239,68,68,.2);color:#fca5a5;padding:.2rem .5rem;border-radius:5px;font-size:.75rem;font-weight:800}
+.ai-box{background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.35);border-radius:12px;padding:1.2rem;margin-bottom:1.5rem}
+.alert-box{padding:.85rem;border-radius:8px;margin-top:.8rem;font-weight:700;font-size:.88rem;display:none}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<span class="brand-name" id="headerMillName">منظومة إدارة وتشغيل مصانع الأعلاف</span>
+<span class="sync-status" id="syncBadge">🟢 متصل وجاهز للتشغيل الفعلي</span>
+</div>
+<div class="top-actions">
+<button class="btn-sm btn-export" onclick="exportCSV()">📥 تصدير Excel</button>
+<button class="btn-sm btn-backup" onclick="downloadBackup()">💾 نسخة احتياطية</button>
+<button class="btn-sm btn-reset" onclick="resetSystem()">🔄 تصفير للتجربة</button>
+</div>
+</header>
+
+<div class="nav">
+<button class="nav-btn active" onclick="showPage('p1',this)">📊 1. لوحة المدير العام</button>
+<button class="nav-btn" onclick="showPage('p2',this)">📦 2. المخازن وفحص البروتين</button>
+<button class="nav-btn" onclick="showPage('p3',this)">⚙️ 3. الإنتاج والهالك والرطوبة</button>
+<button class="nav-btn" onclick="showPage('p4',this)">🧠 4. مُحسِّن التركيبات AI</button>
+<button class="nav-btn" onclick="showPage('p5',this)">💰 5. المبيعات ورادار الآجل</button>
+<button class="nav-btn" onclick="showPage('p6',this)">🛠️ 6. إعدادات المصنع</button>
+</div>
+
+<div class="container">
+
+<div id="p1" class="page active">
+<div class="kpi-grid">
+<div class="kpi"><span>إجمالي قيمة المخزون الفعلي</span><strong id="kStockVal" style="color:var(--gold)">0 ج.م</strong></div>
+<div class="kpi" style="border-right-color:var(--emerald)"><span>إجمالي الإنتاج المسجل</span><strong id="kProdTons" style="color:var(--emerald)">0 طن</strong></div>
+<div class="kpi" style="border-right-color:var(--danger)"><span>خسائر الهالك والرطوبة</span><strong id="kLossVal" style="color:var(--danger)">0 ج.م</strong></div>
+<div class="kpi" style="border-right-color:var(--cyan)"><span>مديونيات التجار والمزارع</span><strong id="kDebtVal" style="color:var(--cyan)">0 ج.م</strong></div>
+</div>
+
+<div class="ai-box">
+<h3 style="color:var(--emerald);margin-bottom:.5rem">🤖 التقرير التنفيذي اليومي للمدير العام:</h3>
+<div id="aiSummaryText" style="font-size:.93rem"></div>
+</div>
+
+<div class="panel">
+<h3>📋 أرصدة المخازن الحية وتنبيهات النفاد (حد الأمان 6 أيام)</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>الخامة</th><th>الرصيد الفعلي</th><th>متوسط سعر الطن</th><th>القيمة الإجمالية</th><th>حالة المخزون</th></tr></thead>
+<tbody id="dashStockBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div id="p2" class="page">
+<div class="panel">
+<h3>➕ استلام شحنة خامات + فحص البروتين الفعلي (خصم فوري من المورد)</h3>
+<div class="form-grid">
+<div><label>الخامة</label>
+<select id="inMat">
+<option value="ذرة صفراء">ذرة صفراء</option>
+<option value="كسب صويا 44%">كسب صويا 44%</option>
+<option value="جلوتين ذرة">جلوتين ذرة</option>
+<option value="ردة قمح">ردة قمح</option>
+<option value="زيت صويا">زيت صويا</option>
+<option value="إضافات وأملاح">إضافات وأملاح</option>
+</select>
+</div>
+<div><label>وزن الشحنة (طن)</label><input type="number" id="inQty" value="50" step="0.1"></div>
+<div><label>سعر الطن المتعاقد عليه (ج.م)</label><input type="number" id="inPrice" value="21000"></div>
+<div><label>البروتين المتعاقد عليه (%) (0 إن لم يوجد)</label><input type="number" id="inProtAgreed" value="44" step="0.1"></div>
+<div><label>تحليل المعمل الفعلي (%)</label><input type="number" id="inProtActual" value="42.2" step="0.1"></div>
+</div>
+<button class="btn-main" onclick="addPurchase()">اعتماد الشحنة وتحديث المخزن والمتوسط</button>
+<div id="purchAlert" class="alert-box"></div>
+</div>
+
+<div class="panel">
+<h3>📜 سجل المشتريات وفروق البروتين المستردة</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>التاريخ</th><th>الخامة</th><th>الكمية</th><th>السعر المتفق</th><th>السعر العادل</th><th>المخصوم من المورد</th></tr></thead>
+<tbody id="purchHistoryBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div id="p3" class="page">
+<div class="panel">
+<h3>⚙️ تسجيل وردية إنتاج (مقارنة المنصرف بالإنتاج المعبأ وفقد الرطوبة)</h3>
+<div class="form-grid">
+<div><label>نوع العلف</label><input type="text" id="prType" value="علف بادي تسمين 23%"></div>
+<div><label>الخامات المنصرفة من المخزن (طن)</label><input type="number" id="prIn" value="50" step="0.1"></div>
+<div><label>الإنتاج المعبأ الفعلي (طن)</label><input type="number" id="prOut" value="49.0" step="0.1"></div>
+<div><label>رطوبة الخامات الداخلة (%)</label><input type="number" id="prMoistIn" value="13.5" step="0.1"></div>
+<div><label>رطوبة العلف الخارج (%)</label><input type="number" id="prMoistOut" value="11.6" step="0.1"></div>
+<div><label>سعر بيع الطن اليوم (ج.م)</label><input type="number" id="prSellPrice" value="18200"></div>
+</div>
+<button class="btn-main" onclick="addProduction()">اعتماد الوردية وخصم المخزون وحساب الهالك</button>
+<div id="prodAlert" class="alert-box"></div>
+</div>
+
+<div class="panel">
+<h3>📊 سجل الورديات والرقابة على الهالك (الحد المسموح 1.5%)</h3>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>التاريخ</th><th>المنتج</th><th>المنصرف</th><th>المعبأ</th><th>نسبة الهالك</th><th>خسارة الهالك والرطوبة</th><th>صافي ربح الوردية</th></tr></thead>
+<tbody id="prodHistoryBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div id="p4" class="page">
+<div class="panel">
+<h3>🧠 مُحسِّن التركيبة بأقل تكلفة (Least-Cost Formulation AI)</h3>
+<p style="color:var(--muted);font-size:.88rem;margin-bottom:1rem">يحسب أرخص تركيبة من أسعار الخامات الفعلية الموجودة في مخزنك الآن:</p>
+<div class="form-grid">
+<div><label>نسبة البروتين المطلوبة (%)</label><input type="number" id="lcProt" value="21" step="0.5"></div>
+<div><label>كمية الإنتاج المستهدفة (طن)</label><input type="number" id="lcTons" value="500"></div>
+</div>
+<button class="btn-purple" onclick="runLeastCost()">توليد أرخص تركيبة من أرصدة مخزني</button>
+<div id="lcResult" class="ai-box" style="margin-top:1.2rem;display:none"></div>
+</div>
+</div>
+
+<div id="p5" class="page">
+<div class="panel">
+<h3>👤 إضافة تاجر / مزرعة وتحديد الحد الائتماني</h3>
+<div class="form-grid">
+<div><label>اسم التاجر أو المزرعة</label><input type="text" id="clName" placeholder="مثال: مزارع النيل - سمالوط"></div>
+<div><label>الحد الائتماني الأقصى (ج.م)</label><input type="number" id="clLimit" value="500000"></div>
+</div>
+<button class="btn-main" onclick="addClient()">إضافة لرادار الائتمان</button>
+</div>
+
+<div class="panel">
+<h3>🚚 تسجيل بيع آجل أو تحصيل نقدي (إيقاف تلقائي عند تجاوز الحد)</h3>
